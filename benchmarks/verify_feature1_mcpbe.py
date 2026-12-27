@@ -26,12 +26,16 @@ def run_pw(tag: str, inp_text: str) -> dict:
     inp = d / f"{tag}.in"
     out = d / f"{tag}.out"
     inp.write_text(inp_text)
+    env = os.environ.copy()
+    env.setdefault("OMP_NUM_THREADS", "1")
+    env.setdefault("OPENBLAS_NUM_THREADS", "1")
+    env.setdefault("NO_STOP_MESSAGE", "1")
     mon = qv.VRAMMonitor()
     mon.start()
     t0 = time.perf_counter()
     p = subprocess.run(
         ["mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "1", PW_BIN, "-in", str(inp)],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env,
     )
     wall = time.perf_counter() - t0
     vram = mon.stop()
@@ -50,9 +54,15 @@ def main():
 
     # 1. Compile & run CUDA unit test for qe_mc_pbe.cu (FD parity, Hessian symmetry, SO(3) isotropy, GPU==Host)
     unit_bin = WORK_ROOT / "test_mcpbe_unit"
+    test_src = str(REPO_ROOT / "benchmarks" / "test_mcpbe_unit.cu")
+    mcpbe_obj = os.environ.get(
+        "QE_MCPBE_OBJ",
+        str(Path(PW_BIN).resolve().parent.parent / "UtilXlib" / "qe_mc_pbe.o"),
+    )
+    cuda_cc = os.environ.get("QE_CUDA_CC", "90")
     subprocess.run(
-        ["nvcc", "-O3", "-arch=sm_90", "-std=c++14",
-         "/workspace/benchmarks/test_mcpbe_unit.cu", "/opt/qe-work/UtilXlib/qe_mc_pbe.o",
+        ["nvcc", "-O3", f"-arch=sm_{cuda_cc}", "-std=c++14",
+         test_src, mcpbe_obj,
          "-o", str(unit_bin)],
         check=True,
     )

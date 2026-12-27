@@ -2,7 +2,7 @@
 """Castform H100 Quantum ESPRESSO GPU benchmark & oracle verification harness.
 
 Runs unmodified upstream QE 7.6 GPU (/opt/qe-upstream/bin/pw.x) and candidate builds
-(/opt/qe-work/bin/pw.x) sequentially on identical magnetic inputs, tracking:
+(/opt/qe-vyvanse/bin/pw.x) sequentially on identical magnetic inputs, tracking:
   - End-to-end wall time and QE internal per-routine clock breakdown
   - Continuous peak GPU VRAM (MiB) via nvidia-smi polling + QE dynamical RAM estimate
   - Converged total/free energy, Fermi level, total/absolute magnetization, SCF iters,
@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 RY_EV = 13.605693122994
 KB_EV = 8.617333262145179e-5
@@ -393,7 +395,7 @@ def run_single_pw(
     *,
     np_ranks: int = 1,
     nk_pools: int = 1,
-    omp_threads: int = 4,
+    omp_threads: int = 1,
     extra_env: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -403,6 +405,7 @@ def run_single_pw(
 
     env = os.environ.copy()
     env["OMP_NUM_THREADS"] = str(omp_threads)
+    env["OPENBLAS_NUM_THREADS"] = str(omp_threads)
     env["NO_STOP_MESSAGE"] = "1"
     if extra_env:
         env.update(extra_env)
@@ -443,15 +446,17 @@ def compare_against_oracle(oracle: dict[str, Any], cand: dict[str, Any]) -> dict
         checks["dE_uEv"] = dE_Ry * RY_EV * 1e6
         if abs(dE_Ry) > 1.0e-6:
             ok = False
+    # QE prints total/absolute magnetization in F8.2 format (0.01 muB resolution),
+    # so allow 1 ULP of F8.2 rounding (0.011 muB) to avoid false boundary failures.
     if "total_mag_muB" in oracle and "total_mag_muB" in cand:
         dM = [c - o for c, o in zip(cand["total_mag_muB"], oracle["total_mag_muB"])]
         checks["dM_muB"] = dM
-        if max(abs(x) for x in dM) > 5.0e-3:
+        if max(abs(x) for x in dM) > 1.1e-2:
             ok = False
     if "abs_mag_muB" in oracle and "abs_mag_muB" in cand:
         dMa = cand["abs_mag_muB"] - oracle["abs_mag_muB"]
         checks["dM_abs_muB"] = dMa
-        if abs(dMa) > 5.0e-3:
+        if abs(dMa) > 1.1e-2:
             ok = False
     o_w = oracle.get("wall_s")
     c_w = cand.get("wall_s")
@@ -472,13 +477,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pw", required=True, help="Path to pw.x binary")
     ap.add_argument("--cases", default="hcp_co_12,yco5_6,yfe11ti_2", help="Comma-separated cases")
-    ap.add_argument("--pseudo-dir", default="/workspace/pseudos")
-    ap.add_argument("--work-dir", default="/workspace/work/bench")
+    ap.add_argument("--pseudo-dir", default=os.environ.get("QE_PSEUDO_DIR", str(REPO_ROOT / "pseudos")))
+    ap.add_argument("--work-dir", default=os.environ.get("QE_WORK_DIR", str(REPO_ROOT / "work" / "bench")))
     ap.add_argument("--out", required=True, help="Output JSON receipt path")
     ap.add_argument("--oracle", default="", help="Optional upstream oracle JSON to compare against")
     ap.add_argument("--np", type=int, default=1)
     ap.add_argument("--nk", type=int, default=1)
-    ap.add_argument("--omp", type=int, default=4)
+    ap.add_argument("--omp", type=int, default=1)
     ap.add_argument("--diag", default="david")
     ap.add_argument("--david-ndim", type=int, default=0)
     ap.add_argument("--extra-system", default="")

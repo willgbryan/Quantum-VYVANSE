@@ -46,12 +46,16 @@ def run_pw(tag: str, inp_text: str, k1_json: Path | None = None, resume: bool = 
             print(f"[feat2] {tag}: (cached) conv=True", flush=True)
             return prev
     inp.write_text(inp_text)
+    env = os.environ.copy()
+    env.setdefault("OMP_NUM_THREADS", "1")
+    env.setdefault("OPENBLAS_NUM_THREADS", "1")
+    env.setdefault("NO_STOP_MESSAGE", "1")
     mon = qv.VRAMMonitor()
     mon.start()
     t0 = time.perf_counter()
     p = subprocess.run(
         ["mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "1", PW_BIN, "-in", str(inp)],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env,
     )
     wall = time.perf_counter() - t0
     vram = mon.stop()

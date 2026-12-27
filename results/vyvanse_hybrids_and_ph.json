@@ -1,6 +1,6 @@
 {
   "hardware": "NVIDIA H100 NVL (94 GiB), NVHPC 25.5 / CUDA 12.9, -np 1 --omp 1",
-  "comparison": "Quantum-VYVANSE vs pinned unmodified upstream Quantum ESPRESSO 7.6 GPU",
+  "comparison": "Quantum-VYVANSE (unified on dm_qe@459623780) vs unmodified dm_qe@459623780 and pinned upstream Quantum ESPRESSO 7.6 GPU (plus standalone QE 7.6 + VYVANSE cross-checks where archived)",
   "cases": {
     "si_pw": {
       "upstream_qe76": {
@@ -10,6 +10,26 @@
         "energy_Ry": -22.66315051,
         "scf_iters": 11,
         "peak_vram_MiB": 1712
+      },
+      "dm_qe": {
+        "rc": 0,
+        "wall_s": 2.346,
+        "qe_wall": "1.47s",
+        "energy_Ry": -22.66315051,
+        "scf_iters": 11,
+        "peak_vram_MiB": 1420
+      },
+      "vyvanse_qe76": {
+        "rc": 0,
+        "wall_s": 2.388,
+        "qe_wall": "1.48s",
+        "vexx_wall": null,
+        "exxinit_wall": null,
+        "scf_iters": 12,
+        "energy_Ry": -22.66315051,
+        "converged": true,
+        "peak_vram_MiB": 1840,
+        "banners": []
       },
       "quantum_vyvanse": {
         "rc": 0,
@@ -39,6 +59,21 @@
           519.29869
         ],
         "peak_vram_MiB": 1442
+      },
+      "dm_qe_dev_omp1": {
+        "rc": 0,
+        "wall_s": 3.298,
+        "qe_wall": "1.22s",
+        "eps_inf": 24.832660393,
+        "freqs_cm1": [
+          -19.482273,
+          -19.482273,
+          -19.482273,
+          519.310102,
+          519.310102,
+          519.310102
+        ],
+        "peak_vram_MiB": 1940
       },
       "quantum_vyvanse": {
         "rc": 0,
@@ -71,6 +106,21 @@
           496.432307
         ],
         "peak_vram_MiB": 1738
+      },
+      "dm_qe_dev_omp1": {
+        "rc": 0,
+        "wall_s": 4.935,
+        "qe_wall": "1.87s",
+        "eps_inf": null,
+        "freqs_cm1": [
+          106.700217,
+          122.811221,
+          192.62747,
+          484.284284,
+          490.708636,
+          496.428752
+        ],
+        "peak_vram_MiB": 3428
       },
       "quantum_vyvanse": {
         "rc": 0,
@@ -106,6 +156,23 @@
           "EXX: now go back to refine exchange calculation"
         ]
       },
+      "dm_qe_fp64": {
+        "rc": 0,
+        "wall_s": 4.606,
+        "qe_wall": "3.69s",
+        "vexx_wall": "0.51s",
+        "scf_iters": 20,
+        "energy_Ry": -21.23690794,
+        "converged": true,
+        "peak_vram_MiB": 6872,
+        "banners": [
+          "EXX: q-point mesh:     2    2    2",
+          "EXX: setup a grid of 96 q-points centered on each k-point",
+          "EXX: ACE will be initialized later",
+          "LAX-GPU: cdiaghg subspace problems with n <= 64 solved by host LAPACK; first n = 8",
+          "EXX-GPU: exxinit fills the orbital buffer on the device"
+        ]
+      },
       "quantum_vyvanse": {
         "rc": 0,
         "wall_s": 4.295,
@@ -137,6 +204,35 @@
         "peak_vram_MiB": 2594,
         "banners": []
       },
+      "vyvanse_qe76": {
+        "rc": 0,
+        "wall_s": 23.795,
+        "qe_wall": "22.91s",
+        "vexx_wall": "13.66s",
+        "exxinit_wall": "4.87s",
+        "scf_iters": 22,
+        "energy_Ry": -16.67335951,
+        "converged": true,
+        "peak_vram_MiB": 2732,
+        "banners": []
+      },
+      "dm_qe_fp64": {
+        "rc": 0,
+        "wall_s": 6.638,
+        "qe_wall": "5.75s",
+        "vexx_wall": "0.41s",
+        "exxinit_wall": "0.19s",
+        "scf_iters": 18,
+        "energy_Ry": -16.67332406,
+        "converged": true,
+        "peak_vram_MiB": 2368,
+        "banners": [
+          "LAX-GPU: cdiaghg subspace problems with n <= 64 solved by host LAPACK; first n = 8",
+          "EXX-GPU: exxinit fills the orbital buffer on the device",
+          "EXX-GPU: vexx takes the batched fast path (P4/P6); QE_EXX_SP mode 0",
+          "EXX-GPU: Coulomb kernel built on the device, cached for all k (50 MB); pair block 24 of 32 pairs"
+        ]
+      },
       "quantum_vyvanse": {
         "rc": 0,
         "wall_s": 5.873,
@@ -166,6 +262,17 @@
         "converged": true,
         "peak_vram_MiB": 2176
       },
+      "dm_qe": {
+        "rc": 0,
+        "wall_s": 7.545,
+        "qe_wall": "6.65s",
+        "exxinit_wall": "0.19s",
+        "vexx_wall": "0.57s",
+        "scf_iters": 61,
+        "energy_Ry": -182.94859959,
+        "converged": true,
+        "peak_vram_MiB": 1924
+      },
       "quantum_vyvanse": {
         "rc": 0,
         "wall_s": 6.566,
@@ -183,6 +290,17 @@
         "rc": -9,
         "wall_s": 600.0,
         "note": "Timed out at 600s still in outer EXX iteration 1 on upstream QE 7.6 GPU"
+      },
+      "dm_qe": {
+        "rc": 0,
+        "wall_s": 20.875,
+        "qe_wall": "20.04s",
+        "exxinit_wall": "0.21s",
+        "vexx_wall": "14.16s",
+        "scf_iters": 26,
+        "energy_Ry": -85.02823879,
+        "converged": true,
+        "peak_vram_MiB": 7898
       },
       "quantum_vyvanse": {
         "rc": 0,
@@ -206,6 +324,28 @@
         "energy_Ry": -4010.20121445,
         "converged": true,
         "peak_vram_MiB": 2204,
+        "banners": []
+      },
+      "vyvanse_qe76": {
+        "rc": 0,
+        "wall_s": 13.546,
+        "qe_wall": "12.64s",
+        "vexx_wall": null,
+        "scf_iters": 14,
+        "energy_Ry": -4010.20121445,
+        "converged": true,
+        "peak_vram_MiB": 3156,
+        "banners": []
+      },
+      "dm_qe": {
+        "rc": 0,
+        "wall_s": 41.915,
+        "qe_wall": "40.99s",
+        "vexx_wall": null,
+        "scf_iters": 28,
+        "energy_Ry": -4010.26589797,
+        "converged": true,
+        "peak_vram_MiB": 2272,
         "banners": []
       },
       "quantum_vyvanse": {

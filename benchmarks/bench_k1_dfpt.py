@@ -11,6 +11,7 @@ import sys
 import time
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qe_verifier as qv
 
@@ -28,6 +29,7 @@ def run_one(
     tag: str,
     pw_bin: str,
     work_root: Path,
+    pseudo_dir: str,
     extra_env: dict[str, str],
 ) -> dict:
     spec = qv.get_case_spec(case_name)
@@ -48,7 +50,7 @@ def run_one(
     inp_text = qv.format_qe_input(
         prefix=case_name,
         outdir=str(d),
-        pseudo_dir="/workspace/pseudos",
+        pseudo_dir=pseudo_dir,
         cell_bohr=spec["cell"],
         atoms=spec["atoms"],
         ecutwfc=spec["ecutwfc"],
@@ -127,8 +129,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--cases", default="hcp_co_12,yco5_6,yfe11ti_2")
-    ap.add_argument("--pw", default="/opt/qe-work/bin/pw.x")
-    ap.add_argument("--work-root", default="/workspace/work/k1_bench")
+    ap.add_argument("--pw", default=os.environ.get("QE_PW_BIN", "/opt/qe-vyvanse/bin/pw.x"))
+    ap.add_argument("--pseudo-dir", default=os.environ.get("QE_PSEUDO_DIR", str(REPO_ROOT / "pseudos")))
+    ap.add_argument("--work-root", default=os.environ.get("QE_WORK_DIR", str(REPO_ROOT / "work" / "k1_bench")))
     ap.add_argument("--out", required=True)
     ap.add_argument("--env", action="append", default=[], help="KEY=VAL")
     args = ap.parse_args()
@@ -147,7 +150,7 @@ def main() -> None:
     cases = [c.strip() for c in args.cases.split(",") if c.strip()]
     all_ok = True
     for c in cases:
-        rec = run_one(c, args.tag, args.pw, Path(args.work_root), extra_env)
+        rec = run_one(c, args.tag, args.pw, Path(args.work_root), args.pseudo_dir, extra_env)
         res[c] = rec
         all_ok = all_ok and rec["PASS"]
     res["all_passed"] = all_ok

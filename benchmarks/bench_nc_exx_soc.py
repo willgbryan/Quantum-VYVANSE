@@ -73,10 +73,18 @@ def run_pw(pw_bin, inp_text, wdir, env_extra=None, timeout_s=600):
         banners=banners,
     )
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+VYVANSE_PW = os.environ.get("QE_PW_BIN", "/opt/qe-vyvanse/bin/pw.x")
+UPSTREAM_PW = os.environ.get("QE_UPSTREAM_BIN", "/opt/qe-upstream/bin/pw.x")
+WORK_BASE = Path(os.environ.get("QE_WORK_DIR", str(REPO_ROOT / "work" / "nc_exx_bench")))
+# External FR/NC UPFs for Si/MoS2/Au (not bundled in ./pseudos); override via QE_EXX_PSEUDO_DIR.
+EXX_PSEUDO_DIR = os.environ.get("QE_EXX_PSEUDO_DIR", str(Path(VYVANSE_PW).resolve().parent.parent / "pseudo"))
+LOCAL_PSEUDO_DIR = os.environ.get("QE_PSEUDO_DIR", str(REPO_ROOT / "pseudos"))
+
 CASES = {
-    "si_hse_soc_4k": """&CONTROL
+    "si_hse_soc_4k": f"""&CONTROL
   calculation = 'scf', prefix = 'si_soc4', outdir = './out',
-  pseudo_dir = '/opt/qe-unified/pseudo', disk_io = 'none', verbosity = 'low',
+  pseudo_dir = '{EXX_PSEUDO_DIR}', disk_io = 'none', verbosity = 'low',
 /
 &SYSTEM
   ibrav = 2, celldm(1) = 10.261213, nat = 2, ntyp = 1,
@@ -94,9 +102,9 @@ ATOMIC_POSITIONS alat
 K_POINTS automatic
   4 4 4 0 0 0
 """,
-    "si_hse_soc_6k": """&CONTROL
+    "si_hse_soc_6k": f"""&CONTROL
   calculation = 'scf', prefix = 'si_soc6', outdir = './out',
-  pseudo_dir = '/opt/qe-unified/pseudo', disk_io = 'none', verbosity = 'low',
+  pseudo_dir = '{EXX_PSEUDO_DIR}', disk_io = 'none', verbosity = 'low',
 /
 &SYSTEM
   ibrav = 2, celldm(1) = 10.261213, nat = 2, ntyp = 1,
@@ -114,9 +122,9 @@ ATOMIC_POSITIONS alat
 K_POINTS automatic
   6 6 6 0 0 0
 """,
-    "mos2_1l_hse_soc": """&CONTROL
+    "mos2_1l_hse_soc": f"""&CONTROL
   calculation = 'scf', prefix = 'mos2_soc', outdir = './out',
-  pseudo_dir = '/opt/qe-unified/pseudo', disk_io = 'none', verbosity = 'low',
+  pseudo_dir = '{EXX_PSEUDO_DIR}', disk_io = 'none', verbosity = 'low',
 /
 &SYSTEM
   ibrav = 4, celldm(1) = 6.017, celldm(3) = 4.40, nat = 3, ntyp = 2,
@@ -136,9 +144,9 @@ ATOMIC_POSITIONS crystal
 K_POINTS automatic
   6 6 1 0 0 0
 """,
-    "au_hse_soc_4k": """&CONTROL
+    "au_hse_soc_4k": f"""&CONTROL
   calculation = 'scf', prefix = 'au_soc', outdir = './out',
-  pseudo_dir = '/opt/qe-unified/pseudo', disk_io = 'none', verbosity = 'low',
+  pseudo_dir = '{EXX_PSEUDO_DIR}', disk_io = 'none', verbosity = 'low',
 /
 &SYSTEM
   ibrav = 2, celldm(1) = 7.71, nat = 1, ntyp = 1,
@@ -156,9 +164,9 @@ ATOMIC_POSITIONS alat
 K_POINTS automatic
   4 4 4 0 0 0
 """,
-    "co_hse_soc_mag": """&CONTROL
+    "co_hse_soc_mag": f"""&CONTROL
   calculation = 'scf', prefix = 'co_soc_mag', outdir = './out',
-  pseudo_dir = '/workspace/pseudos', disk_io = 'none', verbosity = 'low',
+  pseudo_dir = '{LOCAL_PSEUDO_DIR}', disk_io = 'none', verbosity = 'low',
 /
 &SYSTEM
   ibrav = 0, nat = 2, ntyp = 1,
@@ -184,11 +192,6 @@ K_POINTS automatic
   4 4 2 0 0 0
 """,
 }
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-VYVANSE_PW = os.environ.get("QE_PW_BIN", "/opt/qe-vyvanse/bin/pw.x")
-UPSTREAM_PW = os.environ.get("QE_UPSTREAM_BIN", "/opt/qe-upstream/bin/pw.x")
-WORK_BASE = Path(os.environ.get("QE_WORK_DIR", str(REPO_ROOT / "work" / "nc_exx_bench")))
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "vyvanse"
 out_path = Path(sys.argv[2]) if len(sys.argv) > 2 else (REPO_ROOT / "results" / "nc_exx_soc_bench.json")

@@ -8,5 +8,6 @@ export PATH="$NV/compilers/bin:$OMPI_BIN:$CUDADIR/bin:$PATH"
 export LD_LIBRARY_PATH="$NV/compilers/lib:$NV/math_libs/lib64:$CUDADIR/lib64:${LD_LIBRARY_PATH:-}"
 export UCX_LOG_LEVEL=fatal
 export UCX_TLS=self,sm,cuda_copy,cuda_ipc
-export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
 export NO_STOP_MESSAGE=1

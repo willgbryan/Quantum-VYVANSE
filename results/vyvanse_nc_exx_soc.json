@@ -1,6 +1,6 @@
 {
   "hardware": "NVIDIA H100 NVL (94 GiB), NVHPC 25.5 / CUDA 12.9, -np 1 --omp 1",
-  "comparison": "Quantum-VYVANSE vs pinned unmodified upstream Quantum ESPRESSO 7.6 GPU",
+  "comparison": "Quantum-VYVANSE vs pinned unmodified upstream Quantum ESPRESSO 7.6 GPU and unmodified dm_qe@459623780",
   "cases": {
     "si_hse_soc_4k": {
       "upstream_qe76": {
@@ -17,6 +17,24 @@
         "converged": true,
         "peak_vram_MiB": 2182,
         "banners": []
+      },
+      "dm_qe": {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 50.498,
+        "qe_wall": "51.32s",
+        "exxinit_wall": "48.00s",
+        "vexx_wall": "0.72s",
+        "scf_iters": 18,
+        "energy_Ry": -16.66001881,
+        "tot_mag": null,
+        "abs_mag": null,
+        "converged": true,
+        "peak_vram_MiB": 1894,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
       },
       "quantum_vyvanse_fp64": {
         "rc": 0,
@@ -73,6 +91,24 @@
         "peak_vram_MiB": 2820,
         "banners": []
       },
+      "dm_qe": {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 241.644,
+        "qe_wall": "4m 0.74s",
+        "exxinit_wall": "234.76s",
+        "vexx_wall": "1.34s",
+        "scf_iters": 18,
+        "energy_Ry": -16.67191887,
+        "tot_mag": null,
+        "abs_mag": null,
+        "converged": true,
+        "peak_vram_MiB": 2532,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
+      },
       "quantum_vyvanse_fp64": {
         "rc": 0,
         "timed_out": false,
@@ -128,6 +164,24 @@
         "peak_vram_MiB": 2398,
         "banners": []
       },
+      "dm_qe": {
+        "rc": 0,
+        "timed_out": false,
+        "wall_s": 227.071,
+        "qe_wall": "3m46.15s",
+        "exxinit_wall": "216.83s",
+        "vexx_wall": "4.32s",
+        "scf_iters": 21,
+        "energy_Ry": -289.67130125,
+        "tot_mag": null,
+        "abs_mag": null,
+        "converged": true,
+        "peak_vram_MiB": 2106,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
+      },
       "quantum_vyvanse_fp64": {
         "rc": 0,
         "timed_out": false,
@@ -182,6 +236,24 @@
         "converged": false,
         "peak_vram_MiB": 3608,
         "banners": []
+      },
+      "dm_qe": {
+        "rc": -9,
+        "timed_out": true,
+        "wall_s": 360.019,
+        "qe_wall": null,
+        "exxinit_wall": null,
+        "vexx_wall": null,
+        "scf_iters": 51,
+        "energy_Ry": -182.96216947,
+        "tot_mag": null,
+        "abs_mag": null,
+        "converged": false,
+        "peak_vram_MiB": 3320,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
       },
       "quantum_vyvanse_fp64": {
         "rc": 0,
@@ -241,6 +313,28 @@
         "converged": false,
         "peak_vram_MiB": 2434,
         "banners": []
+      },
+      "dm_qe": {
+        "rc": -9,
+        "timed_out": true,
+        "wall_s": 360.015,
+        "qe_wall": null,
+        "exxinit_wall": null,
+        "vexx_wall": null,
+        "scf_iters": 71,
+        "energy_Ry": -599.1156535,
+        "tot_mag": [
+          -0.0,
+          0.0,
+          3.37
+        ],
+        "abs_mag": 4.09,
+        "converged": false,
+        "peak_vram_MiB": 2438,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
       },
       "quantum_vyvanse_fp64": {
         "rc": 0,
@@ -309,6 +403,28 @@
         "peak_vram_MiB": 1984,
         "banners": []
       },
+      "dm_qe": {
+        "rc": -9,
+        "timed_out": true,
+        "wall_s": 300.015,
+        "qe_wall": null,
+        "exxinit_wall": null,
+        "vexx_wall": null,
+        "scf_iters": 227,
+        "energy_Ry": -598.98664077,
+        "tot_mag": [
+          -0.0,
+          0.0,
+          3.0
+        ],
+        "abs_mag": 4.57,
+        "converged": false,
+        "peak_vram_MiB": 1986,
+        "banners": [
+          "EXX-GPU: exxinit fills the orbital buffer on the host; noncolinear",
+          "EXX-GPU: vexx takes the original vexx_k_gpu path; noncolin"
+        ]
+      },
       "quantum_vyvanse_fp64": {
         "rc": 0,
         "timed_out": false,
@@ -366,6 +482,21 @@
         "energy_Ry": -599.28506016,
         "tot_mag": [
           0.0,
+          0.0,
+          3.0
+        ],
+        "abs_mag": 3.81,
+        "converged": true
+      },
+      "dm_qe": {
+        "rc": 0,
+        "wall_s": 14.146,
+        "qe_wall": "13.28s",
+        "exxinit_wall": "5.91s",
+        "vexx_wall": "1.02s",
+        "energy_Ry": -599.28506016,
+        "tot_mag": [
+          -0.0,
           0.0,
           3.0
         ],
